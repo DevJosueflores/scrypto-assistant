@@ -1,1 +1,96 @@
-{"activationEvents":["onLanguage:rust","onLanguage:scrypto","onCommand:scrypto-assistant.newBlueprint","onCommand:scrypto-assistant.build","onCommand:scrypto-assistant.test","onCommand:scrypto-assistant.newProject"],"categories":["Programming Languages","Snippets","Other"],"contributes":{"commands":[{"command":"scrypto-assistant.newBlueprint","title":"Scrypto: New Blueprint"},{"command":"scrypto-assistant.build","title":"Scrypto: Build (scrypto build)"},{"command":"scrypto-assistant.test","title":"Scrypto: Test (scrypto test)"},{"command":"scrypto-assistant.newProject","title":"Scrypto: New Project"}],"grammars":[{"language":"scrypto","path":"./syntaxes/scrypto.tmLanguage.json","scopeName":"source.scrypto"}],"languages":[{"aliases":["Scrypto","scrypto"],"configuration":"./language-configuration.json","extensions":[".rs"],"id":"scrypto"}],"snippets":[{"language":"scrypto","path":"./snippets/scrypto.code-snippets"}]},"description":"Assistant for writing and testing Scrypto smart contracts on Radix: syntax highlighting, snippets and one-click build/test commands.","devDependencies":{"@types/node":"^20.11.0","@types/vscode":"^1.85.0","@vscode/vsce":"^2.26.0","typescript":"^5.3.3"},"displayName":"Scrypto Assistant","engines":{"vscode":"^1.85.0"},"keywords":["scrypto","radix","rust","smart contract","blockchain"],"license":"MIT","main":"./out/extension.js","name":"scrypto-assistant","publisher":"DevJosueflores","repository":{"type":"git","url":"https://github.com/DevJosueflores/scrypto-assistant"},"scripts":{"compile":"tsc -p ./","lint":"tsc --noEmit -p ./","package":"vsce package","vscode:prepublish":"npm run compile","watch":"tsc -watch -p ./"},"version":"0.1.0"}
+{
+  "activationEvents": [
+    "onLanguage:rust",
+    "onLanguage:scrypto",
+    "onCommand:scrypto-assistant.newBlueprint",
+    "onCommand:scrypto-assistant.build",
+    "onCommand:scrypto-assistant.test",
+    "onCommand:scrypto-assistant.newProject"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "scrypto-assistant.newBlueprint",
+        "title": "Scrypto: New Blueprint"
+      },
+      {
+        "command": "scrypto-assistant.build",
+        "title": "Scrypto: Build (scrypto build)"
+      },
+      {
+        "command": "scrypto-assistant.test",
+        "title": "Scrypto: Test (scrypto test)"
+      },
+      {
+        "command": "scrypto-assistant.newProject",
+        "title": "Scrypto: New Project"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "scrypto",
+        "path": "./syntaxes/scrypto.tmLanguage.json",
+        "scopeName": "source.scrypto"
+      }
+    ],
+    "languages": [
+      {
+        "aliases": [
+          "Scrypto",
+          "scrypto"
+        ],
+        "configuration": "./language-configuration.json",
+        "extensions": [
+          ".rs"
+        ],
+        "id": "scrypto"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "scrypto",
+        "path": "./snippets/scrypto.code-snippets"
+      }
+    ]
+  },
+  "description": "Assistant for writing and testing Scrypto smart contracts on Radix: syntax highlighting, snippets and one-click build/test commands.",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.26.0",
+    "typescript": "^5.3.3"
+  },
+  "displayName": "Scrypto Assistant",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "keywords": [
+    "scrypto",
+    "radix",
+    "rust",
+    "smart contract",
+    "blockchain"
+  ],
+  "license": "MIT",
+  "main": "./out/extension.js",
+  "name": "scrypto-assistant",
+  "publisher": "DevJosueflores",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DevJosueflores/scrypto-assistant"
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "lint": "tsc --noEmit -p ./",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run compile",
+    "watch": "tsc -watch -p ./"
+  },
+  "version": "0.1.0",
+  "icon": "assets/logo.png"
+}

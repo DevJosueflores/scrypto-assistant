@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Scrypto Assistant — Extensão para VS Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070f; --bg2:#080c1a; --panel:#0c1226; --panel2:#0f1732; --line:#1c294e;
+    --text:#e8eefb; --muted:#9aa8c7; --muted2:#6f7ea3;
+    --blue:#00c2ff; --blue2:#2f6bff; --blue-deep:#060f8f;
+    --green:#34d399; --amber:#fbbf24; --pink:#f472b6; --violet:#a78bfa; --orange:#fb923c;
+    --radius-lg:20px; --radius:14px; --radius-sm:10px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  button{font-family:inherit;min-height:44px;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  code, .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+  /* HERO */
+  .hero{position:relative;overflow:hidden;background:
+    radial-gradient(700px 400px at 85% -10%, rgba(0,194,255,.22), transparent 60%),
+    radial-gradient(600px 500px at -10% 20%, rgba(47,107,255,.18), transparent 60%),
+    linear-gradient(180deg,#05070f 0%, #070b1a 100%);
+    border-bottom:1px solid var(--line); padding:48px 0 56px}
+  .hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 30%, transparent 75%);pointer-events:none}
+  .hero-inner{position:relative;display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:center}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,194,255,.1);border:1px solid rgba(0,194,255,.35);color:#7ddcff;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:.02em}
+  .pill i{width:8px;height:8px;background:var(--blue);border-radius:50%;display:block;box-shadow:0 0 0 4px rgba(0,194,255,.18)}
+  h1{font-size:52px;line-height:.95;letter-spacing:-.03em;margin:18px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,#fff, #7ddcff 55%, #2f6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:18px;color:var(--muted);max-width:520px;margin:0}
+  .lead strong{color:#fff}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:12px;font-weight:800;font-size:15px;text-decoration:none;border:1px solid transparent;min-height:48px}
+  .btn-primary{background:var(--blue);color:#02111d;box-shadow:0 8px 30px rgba(0,194,255,.25)}
+  .btn-ghost{background:rgba(255,255,255,.06);color:#fff;border-color:var(--line)}
+  .stats{display:flex;gap:0;margin-top:30px;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:14px;overflow:hidden}
+  .stat{flex:1;padding:14px 16px;text-align:center}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat b{display:block;font-size:22px;line-height:1}
+  .stat span{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+
+  /* VS CODE MOCKUP */
+  .vscode{background:#0d1117;border:1px solid #26324f;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(0,194,255,.08);font-family:"JetBrains Mono",monospace}
+  .vs-title{display:flex;align-items:center;gap:10px;background:#161b2e;padding:10px 14px;border-bottom:1px solid #232c47}
+  .dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+  .vs-title .fname{margin-left:8px;font-size:12px;color:#aab6d3;background:#0d1222;border:1px solid #26324f;padding:4px 10px;border-radius:6px}
+  .vs-title .ext{margin-left:auto;font-size:11px;color:#7ddcff;border:1px solid rgba(0,194,255,.3);background:rgba(0,194,255,.08);padding:4px 8px;border-radius:999px;font-weight:700}
+  .vs-body{display:grid;grid-template-columns:44px 150px 1fr;min-height:340px}
+  .activity{background:#0b0f1e;border-right:1px solid #1e2742;display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:16px;font-size:16px;color:#5f6f96}
+  .activity .on{color:var(--blue)}
+  .sidebar{background:#0a0e1c;border-right:1px solid #1e2742;padding:14px 12px;font-size:12px;color:#8b9bbd}
+  .sidebar h4{margin:0 0 10px;font-size:11px;letter-spacing:.08em;color:#5f6f96}
+  .file{padding:6px 8px;border-radius:6px;display:flex;gap:7px;align-items:center;white-space:nowrap}
+  .file.on{background:#16203d;color:#fff}
+  .file .rs{color:var(--orange);font-weight:700}
+  .editor{padding:16px 18px;font-size:12.8px;line-height:1.75;overflow:hidden;background:#0d1117}
+  .editor pre{margin:0;white-space:pre}
+  .ln{color:#3d4a6b;display:inline-block;width:22px;text-align:right;margin-right:14px;user-select:none}
+  .kw{color:#ff7edb}.type{color:#4ec9b0}.fn{color:#82aaff}.str{color:#c3e88d}.num{color:#f78c6c}.com{color:#5c6a8a;font-style:italic}.attr{color:#ffcb6b}.macro{color:#c792ea}.var{color:#d6deeb}
+  .vs-status{display:flex;gap:16px;background:#007acc;color:#fff;font-size:11px;padding:6px 12px;font-family:Manrope,sans-serif;font-weight:700}
+  .vs-status span:last-child{margin-left:auto}
+
+  /* SECTIONS */
+  section{padding:56px 0}
+  section.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .sec-head{max-width:680px;margin-bottom:28px}
+  .sec-head h2{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+  .sec-head p{color:var(--muted);margin:0;font-size:16px}
+  .label{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+
+  /* COMMANDS */
+  .cmd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .cmd{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-lg);padding:20px}
+  .cmd-icon{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:rgba(0,194,255,.12);border:1px solid rgba(0,194,255,.25)}
+  .cmd h3{margin:0 0 6px;font-size:17px}
+  .cmd p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .cmd code{display:inline-block;margin-top:12px;background:#050914;border:1px solid var(--line);color:#7ddcff;padding:5px 8px;border-radius:6px;font-size:12px}
+  .palette{margin-top:18px;background:#0b1020;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .palette span{font-size:13px;color:var(--muted)}
+  .palette kbd{background:#1a2442;border:1px solid #2e3d66;border-bottom-width:2px;padding:4px 8px;border-radius:6px;font-family:"JetBrains Mono",monospace;font-size:12px;color:#fff}
+
+  /* SYNTAX */
+  .syntax-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:start}
+  .codebox{background:#0d1117;border:1px solid #26324f;border-radius:16px;overflow:hidden}
+  .codebox-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#141a2e;border-bottom:1px solid #232c47;font-size:13px}
+  .codebox-head b{font-family:"JetBrains Mono",monospace;font-size:12px}
+  .copy-btn{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;min-height:36px}
+  .codebox pre{margin:0;padding:18px;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.75;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+  .legend{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .legend h3{margin:0 0 12px;font-size:16px}
+  .legend ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .legend li{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+  .sw{width:14px;height:14px;border-radius:4px;flex:none}
+
+  /* SNIPPETS */
+  .snip-layout{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+  .snip-list{display:grid;gap:8px}
+  .snip-btn{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .snip-btn.active{border-color:var(--blue);background:rgba(0,194,255,.09)}
+  .snip-btn b{font-size:14px;display:block}
+  .snip-btn span{font-size:12px;color:var(--muted);display:block}
+  .snip-btn code{color:#7ddcff;font-size:12px;background:#050914;padding:3px 6px;border-radius:5px;border:1px solid var(--line)}
+  .snip-count{display:inline-flex;background:var(--blue);color:#02111d;font-weight:800;border-radius:999px;padding:2px 9px;font-size:12px;margin-left:8px;vertical-align:middle}
+
+  /* STEPS */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+  .step-num{width:36px;height:36px;border-radius:50%;background:var(--blue2);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:15px}
+  .step p{margin:0;color:var(--muted);font-size:13.5px}
+  .step code{color:#7ddcff;font-size:12px}
+  .req{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .req div{background:#0a0f22;border:1px dashed #2a3a68;border-radius:14px;padding:16px}
+  .req b{display:block;margin-bottom:4px}
+  .req p{margin:0;color:var(--muted);font-size:14px}
+
+  .final{background:linear-gradient(135deg,#060f8f,#0a2fb8 45%, #00a3e0);border-radius:20px;padding:28px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+  .final h2{margin:0 0 6px;font-size:26px}
+  .final p{margin:0;color:#cfe6ff;max-width:560px}
+  .final .btn{background:#fff;color:#06145e;box-shadow:none}
+  footer{padding:28px 0 36px;color:var(--muted2);font-size:13px;text-align:center}
+
+  @media (max-width:960px){
+    .hero-inner{grid-template-columns:1fr}
+    h1{font-size:40px}
+    .cmd-grid{grid-template-columns:1fr 1fr}
+    .syntax-grid,.snip-layout{grid-template-columns:1fr}
+    .steps{grid-template-columns:1fr 1fr}
+    .req{grid-template-columns:1fr}
+    .vs-body{grid-template-columns:40px 1fr}
+    .sidebar{display:none}
+  }
+  @media (max-width:560px){
+    .cmd-grid,.steps{grid-template-columns:1fr}
+    .stats{flex-direction:column}.stat+.stat{border-left:0;border-top:1px solid var(--line)}
+    h1{font-size:34px}
+    section{padding:40px 0}
+    .editor{font-size:11.5px;padding:12px}
+    .editor pre{white-space:pre-wrap;overflow-wrap:anywhere}
+  }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="wrap hero-inner">
+    <div>
+      <span class="pill"><i></i> Extensão para VS Code • Radix DLT</span>
+      <h1>Scrypto<br><span>Assistant</span></h1>
+      <p class="lead">Escreva smart contracts em <strong>Scrypto</strong> sem sair do editor. Destaque de sintaxe, trechos prontos e comandos para criar, compilar e testar — <strong>direto no VS Code</strong>.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#instalar">⬇ Instalar pelo VSIX</a>
+        <a class="btn btn-ghost" href="#comandos">Ver os comandos</a>
+      </div>
+      <div class="stats" aria-label="Resumo da extensão">
+        <div class="stat"><b>4</b><span>Comandos</span></div>
+        <div class="stat"><b>9</b><span>Snippets</span></div>
+        <div class="stat"><b>100%</b><span>Scrypto / Rust</span></div>
+      </div>
+    </div>
+
+    <!-- VS CODE MOCKUP -->
+    <div class="vscode" aria-label="Mockup do VS Code com código Scrypto">
+      <div class="vs-title">
+        <div class="dots"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+        <span class="fname">lib.rs — hello_token</span>
+        <span class="ext">Scrypto Assistant ativo</span>
+      </div>
+      <div class="vs-body">
+        <div class="activity"><span class="on">▣</span><span>⌕</span><span>⎇</span><span>▷</span><span>⬡</span></div>
+        <aside class="sidebar">
+          <h4>EXPLORER</h4>
+          <div class="file"><span>▾</span> hello_token</div>
+          <div class="file" style="padding-left:22px"><span class="rs">RS</span> Cargo.toml</div>
+          <div class="file on" style="padding-left:22px"><span class="rs">RS</span> src / lib.rs</div>
+          <div class="file" style="padding-left:22px"><span class="rs">RS</span> tests / lib.rs</div>
+          <div class="file"><span>›</span> target</div>
+        </aside>
+        <div class="editor"><pre><span class="ln">1</span><span class="kw">use</span> <span class="var">scrypto::prelude::*;</span>
+<span class="ln">2</span>
+<span class="ln">3</span><span class="attr">#[blueprint]</span>
+<span class="ln">4</span><span class="kw">mod</span> <span class="fn">hello_token</span> <span class="var">{</span>
+<span class="ln">5</span>  <span class="kw">struct</span> <span class="type">HelloToken</span> <span class="var">{</span>
+<span class="ln">6</span>    <span class="var">vault:</span> <span class="type">Vault</span><span class="var">,</span>
+<span class="ln">7</span>  <span class="var">}</span>
+<span class="ln">8</span>
+<span class="ln">9</span>  <span class="kw">impl</span> <span class="type">HelloToken</span> <span class="var">{</span>
+<span class="ln">10</span>    <span class="kw">pub fn</span> <span class="fn">instantiate</span><span class="var">() -&gt;</span> <span class="type">ComponentAddress</span> <span class="var">{</span>
+<span class="ln">11</span>      <span class="com">// cria 1.000 tokens de exemplo</span>
+<span class="ln">12</span>      <span class="kw">let</span> <span class="var">bucket =</span> <span class="type">ResourceBuilder</span><span class="var">::</span><span class="fn">new_fungible</span><span class="var">(</span>
+<span class="ln">13</span>        <span class="type">OwnerRole</span><span class="var">::</span><span class="fn">None</span><span class="var">)</span>
+<span class="ln">14</span>        <span class="var">.</span><span class="fn">metadata</span><span class="var">(</span><span class="macro">metadata!</span><span class="var">{</span>
+<span class="ln">15</span>          <span class="str">"name"</span> <span class="var">=&gt;</span> <span class="str">"Hello Token"</span><span class="var">,</span>
+<span class="ln">16</span>          <span class="str">"symbol"</span> <span class="var">=&gt;</span> <span class="str">"HT"</span><span class="var">})</span>
+<span class="ln">17</span>        <span class="var">.</span><span class="fn">mint_initial_supply</span><span class="var">(</span><span class="num">1000</span><span class="var">);</span>
+<span class="ln">18</span>
+<span class="ln">19</span>      <span class="type">Self</span> <span class="var">{ vault:</span> <span class="type">Vault</span><span class="var">::</span><span class="fn">with_bucket</span><span class="var">(bucket) }</span>
+<span class="ln">20</span>        <span class="var">.</span><span class="fn">instantiate</span><span class="var">()</span>
+<span class="ln">21</span>        <span class="var">.</span><span class="fn">prepare_to_globalize</span><span class="var">(</span><span class="type">OwnerRole</span><span class="var">::</span><span class="fn">None</span><span class="var">)</span>
+<span class="ln">22</span>        <span class="var">.</span><span class="fn">globalize</span><span class="var">()</span>
+<span class="ln">23</span>    <span class="var">}</span>
+<span class="ln">24</span>  <span class="var">}</span>
+<span class="ln">25</span><span class="var">}</span></pre></div>
+      </div>
+      <div class="vs-status"><span>⎇ main*</span><span>✓ Scrypto CLI encontrado</span><span>Rust • Scrypto</span><span>UTF-8 &nbsp; Ln 12, Col 24</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- COMMANDS -->
+  <section id="comandos">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label">Comandos</div>
+        <h2>Quatro comandos, sem abrir o terminal</h2>
+        <p>Abra a paleta com <strong>Ctrl+Shift+P</strong> (ou Cmd+Shift+P no Mac), digite <strong>Scrypto</strong> e escolha. Se o Scrypto CLI não estiver instalado, a extensão avisa e mostra onde instalar.</p>
+      </div>
+      <div class="cmd-grid">
+        <article class="cmd"><div class="cmd-icon">🧩</div><h3>New Blueprint</h3><p>Cria um novo blueprint já com a estrutura base: <code>#[blueprint]</code>, struct do componente e o método de instanciação pronto para editar.</p><code>Scrypto: New Blueprint</code></article>
+        <article class="cmd"><div class="cmd-icon">📦</div><h3>New Project</h3><p>Gera um projeto Scrypto completo, com <code>Cargo.toml</code>, pasta <code>src/</code> e <code>tests/</code> — o mesmo que rodar o scaffolding oficial, em dois cliques.</p><code>Scrypto: New Project</code></article>
+        <article class="cmd"><div class="cmd-icon">🔨</div><h3>Build</h3><p>Compila o pacote para WebAssembly e mostra o resultado no painel de saída do VS Code, com os erros apontados direto no editor.</p><code>Scrypto: Build</code></article>
+        <article class="cmd"><div class="cmd-icon">✅</div><h3>Test</h3><p>Roda a suíte de testes do projeto e exibe passou / falhou sem você precisar decorar comando de terminal.</p><code>Scrypto: Test</code></article>
+      </div>
+      <div class="palette"><span>Paleta de comandos:</span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd><span>→ digite</span><kbd>Scrypto:</kbd><span>→ Enter</span></div>
+    </div>
+  </section>
+
+  <!-- SYNTAX -->
+  <section class="alt" id="sintaxe">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label">Syntax Highlighting</div>
+        <h2>Código Scrypto fácil de ler</h2>
+        <p>Arquivos <code>.rs</code> de projetos Scrypto ganham cores para macros, tipos da Radix e recursos — você bate o olho e já sabe o que é Vault, Bucket ou regra de acesso.</p>
+      </div>
+      <div class="syntax-grid">
+        <div class="codebox">
+          <div class="codebox-head"><b>src/lib.rs — cofre com staking</b><button class="copy-btn" data-copy="syntax">Copiar código</button></div>
+          <pre id="syntax-code"><code><span class="kw">use</span> <span class="var">scrypto::prelude::*;</span>
+
+<span class="attr">#[blueprint]</span>
+<span class="kw">mod</span> <span class="fn">staking_vault</span> <span class="var">{</span>
+  <span class="kw">struct</span> <span class="type">StakingVault</span> <span class="var">{</span>
+    <span class="var">xrd_vault:</span> <span class="type">Vault</span><span class="var">,</span>
+    <span class="var">admin_badge:</span> <span class="type">ResourceAddress</span><span class="var">,</span>
+  <span class="var">}</span>
+
+  <span class="kw">impl</span> <span class="type">StakingVault</span> <span class="var">{</span>
+    <span class="kw">pub fn</span> <span class="fn">deposit</span><span class="var">(&amp;</span><span class="kw">mut</span> <span class="kw">self</span><span class="var">, payment:</span> <span class="type">Bucket</span><span class="var">) {</span>
+      <span class="com">// só aceita XRD</span>
+      <span class="macro">assert!</span><span class="var">(payment.resource_address() == XRD,</span>
+        <span class="str">"Apenas XRD é aceito"</span><span class="var">);</span>
+      <span class="kw">self</span><span class="var">.xrd_vault.</span><span class="fn">put</span><span class="var">(payment);</span>
+    <span class="var">}</span>
+  <span class="var">}</span>
+<span class="var">}</span></code></pre>
+        </div>
+        <aside class="legend">
+          <h3>O que cada cor destaca</h3>
+          <ul>
+            <li><span class="sw" style="background:#ff7edb"></span><strong>Palavras-chave</strong>&nbsp;— use, struct, impl, pub fn</li>
+            <li><span class="sw" style="background:#ffcb6b"></span><strong>Atributos</strong>&nbsp;— #[blueprint], #[method]</li>
+            <li><span class="sw" style="background:#4ec9b0"></span><strong>Tipos Radix</strong>&nbsp;— Vault, Bucket, ComponentAddress</li>
+            <li><span class="sw" style="background:#82aaff"></span><strong>Métodos</strong>&nbsp;— deposit, instantiate, globalize</li>
+            <li><span class="sw" style="background:#c792ea"></span><strong>Macros</strong>&nbsp;— metadata!, assert!, emit!</li>
+            <li><span class="sw" style="background:#c3e88d"></span><strong>Textos</strong>&nbsp;— nomes e símbolos de tokens</li>
+          </ul>
+          <p style="color:var(--muted);font-size:14px;margin:14px 0 0">Funciona junto do tema que você já usa no VS Code — a extensão só adiciona o reconhecimento da linguagem Scrypto.</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- SNIPPETS -->
+  <section id="snippets">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label">Snippets</div>
+        <h2>9 trechos prontos <span class="snip-count">9 snippets</span></h2>
+        <p>Digite o prefixo, aperte <strong>Tab</strong> e o bloco inteiro aparece. Toque em um snippet ao lado para ver o código que ele insere.</p>
+      </div>
+      <div class="snip-layout">
+        <div class="snip-list" id="snip-list" role="tablist" aria-label="Lista de snippets"></div>
+        <div class="codebox">
+          <div class="codebox-head"><b id="snip-title">blueprint — Blueprint completo</b><button class="copy-btn" id="snip-copy">Copiar snippet</button></div>
+          <pre><code id="snip-code"></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="alt" id="instalar">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label">Instalação</div>
+        <h2>Instalar pelo VSIX em menos de 2 minutos</h2>
+        <p>Enquanto a extensão não está no Marketplace, a instalação é pelo arquivo <code>.vsix</code> — é o jeito oficial do VS Code de instalar extensões manualmente.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><div class="step-num">1</div><h3>Baixe o .vsix</h3><p>Baixe o arquivo <code>scrypto-assistant-1.0.0.vsix</code> da página de releases do projeto no GitHub.</p></article>
+        <article class="step"><div class="step-num">2</div><h3>Abra Extensões</h3><p>No VS Code, clique no ícone de Extensões na barra lateral ou aperte <code>Ctrl+Shift+X</code>.</p></article>
+        <article class="step"><div class="step-num">3</div><h3>Menu “…”</h3><p>No topo do painel de Extensões, clique nos três pontinhos <code>…</code> para abrir mais opções.</p></article>
+        <article class="step"><div class="step-num">4</div><h3>Install from VSIX…</h3><p>Escolha <code>Install from VSIX…</code> e selecione o arquivo que você baixou no passo 1.</p></article>
+        <article class="step"><div class="step-num">5</div><h3>Pronto para usar</h3><p>Abra um arquivo <code>.rs</code>, aperte <code>Ctrl+Shift+P</code> e digite <code>Scrypto</code> para ver os comandos.</p></article>
+      </div>
+
+      <div class="req">
+        <div><b>VS Code 1.85+</b><p>Qualquer sistema: Windows, macOS ou Linux.</p></div>
+        <div><b>Rust instalado</b><p>O Scrypto é baseado em Rust — instale pelo rustup.rs, se ainda não tiver.</p></div>
+        <div><b>Scrypto CLI</b><p>Necessário para Build e Test. Sem ele, a extensão avisa e mostra o link de instalação da Radix.</p></div>
+      </div>
+
+      <div style="height:22px"></div>
+      <div class="final">
+        <div><h2>Comece seu primeiro blueprint hoje</h2><p>Instale pelo VSIX, rode <strong>Scrypto: New Project</strong> e tenha um smart contract compilando em minutos — sem decorar comandos.</p></div>
+        <a class="btn" href="#instalar">Ver passo a passo ↑</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Scrypto Assistant — extensão para VS Code • Feita para desenvolvedores Radix / Scrypto • Scrypto é baseado em Rust e roda na Radix DLT</div>
+</footer>
+
+<script>
+  var snippets = [
+    {prefix:"blueprint", title:"Blueprint completo", desc:"Estrutura inteira de um blueprint", code:"#[blueprint]\nmod my_blueprint {\n    struct MyBlueprint {\n        vault: Vault,\n    }\n\n    impl MyBlueprint {\n        pub fn instantiate(initial: Bucket)\n            -> ComponentAddress\n        {\n            Self { vault: Vault::with_bucket(initial) }\n                .instantiate()\n                .prepare_to_globalize(OwnerRole::None)\n                .globalize()\n        }\n    }\n}"},
+    {prefix:"component", title:"Bloco impl do componente", desc:"impl com métodos do componente", code:"impl MyBlueprint {\n    pub fn new() -> ComponentAddress {\n        // lógica de criação\n        Self { /* campos */ }\n            .instantiate()\n            .prepare_to_globalize(OwnerRole::None)\n            .globalize()\n    }\n}"},
+    {prefix:"method", title:"Método público", desc:"Método que recebe e devolve Bucket", code:"pub fn my_method(&mut self, input: Bucket) -> Bucket {\n    // sua lógica aqui\n    input\n}"},
+    {prefix:"token", title:"Criar token fungível", desc:"ResourceBuilder com supply inicial", code:"let token = ResourceBuilder::new_fungible(OwnerRole::None)\n    .metadata(metadata! {\n        \"name\" => \"My Token\",\n        \"symbol\" => \"MTK\"\n    })\n    .mint_initial_supply(1000);"},
+    {prefix:"vault", title:"Vault — guardar e retirar", desc:"put / take em um Vault", code:"// guardar tokens no cofre\nself.vault.put(bucket);\n\n// retirar uma quantidade\nlet out: Bucket = self.vault.take(dec!(10));"},
+    {prefix:"bucket", title:"Trabalhar com Bucket", desc:"Checar valor e recurso do Bucket", code:"assert!(bucket.amount() > dec!(0));\nlet address = bucket.resource_address();\nlet amount = bucket.amount();"},
+    {prefix:"auth", title:"Regra de acesso com badge", desc:"Proteger método com Proof", code:"enable_method_auth! {\n    roles {\n        admin => updatable_by: [SELF];\n    },\n    methods {\n        admin_method => restrict_to: [admin];\n        public_method => PUBLIC;\n    }\n}"},
+    {prefix:"event", title:"Emitir evento", desc:"Evento tipado do blueprint", code:"#[derive(ScryptoSbor, ScryptoEvent)]\nstruct DepositEvent {\n    amount: Decimal,\n}\n\nRuntime::emit_event(DepositEvent {\n    amount: bucket.amount(),\n});"},
+    {prefix:"test", title:"Teste com TransactionBuilder", desc:"Teste de integração do blueprint", code:"let mut test_runner = TestRunnerBuilder::new().build();\nlet package_address = test_runner\n    .compile_and_publish(this_package!());\n// monte a transação, execute e\n// verifique o resultado com assert!"}
+  ];
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  // Single-pass tokenizer: escape each token separately so inserted
+  // span markup is never re-scanned (previous chained-regex version leaked class names).
+  function highlight(src){
+    var re = /(\/\/[^\n]*)|("(?:[^"\\]|\\.)*")|(#!?\[[^\]]*\])|\b(use|mod|struct|impl|pub|fn|let|mut|return|self|assert!|metadata!|emit!|dec!|this_package!)\b|\b(Vault|Bucket|ComponentAddress|ResourceBuilder|OwnerRole|Decimal|ResourceAddress|TestRunnerBuilder|Self|ScryptoSbor|ScryptoEvent|Proof)\b|(\b\d[\d_]*(?:\.\d+)?\b)/g;
+    var out = "", last = 0, m;
+    while((m = re.exec(src)) !== null){
+      out += esc(src.slice(last, m.index));
+      var cls = m[1] ? "com" : m[2] ? "str" : m[3] ? "attr" : m[4] ? "kw" : m[5] ? "type" : "num";
+      out += '<span class="'+cls+'">'+esc(m[0])+'</span>';
+      last = m.index + m[0].length;
+    }
+    out += esc(src.slice(last));
+    return out;
+  }
+
+  var list = document.getElementById('snip-list');
+  var codeEl = document.getElementById('snip-code');
+  var titleEl = document.getElementById('snip-title');
+  var current = 0;
+
+  function renderList(){
+    list.innerHTML = snippets.map(function(sn,i){
+      return '<button class="snip-btn'+(i===current?' active':'')+'" data-i="'+i+'" role="tab" aria-selected="'+(i===current)+'"><span><b>'+esc(sn.title)+'</b><span>'+esc(sn.desc)+'</span></span><code>'+esc(sn.prefix)+'</code></button>';
+    }).join('');
+    list.querySelectorAll('.snip-btn').forEach(function(b){
+      b.addEventListener('click', function(){ current = parseInt(b.getAttribute('data-i'),10); show(); renderList(); });
+    });
+  }
+  function show(){
+    var sn = snippets[current];
+    titleEl.textContent = sn.prefix + ' — ' + sn.title;
+    codeEl.innerHTML = highlight(sn.code);
+  }
+  renderList(); show();
+
+  document.getElementById('snip-copy').addEventListener('click', function(){
+    var btn = this;
+    if(navigator.clipboard){ navigator.clipboard.writeText(snippets[current].code); }
+    btn.textContent = 'Copiado ✓'; setTimeout(function(){ btn.textContent='Copiar snippet'; },1600);
+  });
+
+  document.querySelector('[data-copy="syntax"]').addEventListener('click', function(){
+    var btn = this;
+    var text = document.getElementById('syntax-code').innerText;
+    if(navigator.clipboard){ navigator.clipboard.writeText(text); }
+    btn.textContent = 'Copiado ✓'; setTimeout(function(){ btn.textContent='Copiar código'; },1600);
+  });
+</script>
+</body>
+</html>
